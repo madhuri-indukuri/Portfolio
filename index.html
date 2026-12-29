@@ -254,11 +254,14 @@ const openT=faceTex(''),shutT=faceTex('shut'),happyT=faceTex('happy'),fm=std('#f
 const fg2=new T.SphereGeometry(.2,72,56);{const p=fg2.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i)*(p.getY(i)>0?.95:.9),z=p.getZ(i);const w=fw(y);x*=w*(.9+.075*Math.exp(-(((y+.075)/.06)**2)));z*=.93*(y<0?.55+.45*w:1);if(z>0)z+=Math.exp(-((x/.019)**2+((y+.052)/.016)**2))*.008;p.setXYZ(i,x,y,z)}fg2.computeVertexNormals();project(fg2,-.2226,.2226,-.2226,.2226)}
 put(fg2,fm,0,0,0,head);
 for(const s of[-1,1])ball(.012,gold,s*.178,-.075,.02,head);
-// hair: long loose waves, a side-swept fringe and one braid over the shoulder
+// hair: long, softly wavy hair, a side-swept fringe and one braid over the shoulder
 ball(.214,hairM,0,.032,-.04,head,1.03,1,.98);
-const P3=(x,y,z)=>new T.Vector3(x,y,z),lock=(pts,r,m,p=head,flat=.6)=>{const n=30,q=9,cv=new T.CatmullRomCurve3(pts),g=new T.TubeGeometry(cv,n,1,q),a=g.attributes.position,o=P3(),d=P3();
+const P3=(x,y,z)=>new T.Vector3(x,y,z),lock=(pts,r,m,p=head,flat=.6)=>{const n=44,q=9,cv=new T.CatmullRomCurve3(pts),g=new T.TubeGeometry(cv,n,1,q),a=g.attributes.position,o=P3(),d=P3();
 for(let i=0;i<=n;i++){const u=i/n;cv.getPointAt(u,o);const k=r*Math.pow(Math.sin(PI*(.16+u*.835)),.75),nr=P3(o.x,0,o.z+.02).normalize();for(let j=0;j<=q;j++){const t=i*(q+1)+j;d.fromBufferAttribute(a,t).sub(o).multiplyScalar(k);d.addScaledVector(nr,-d.dot(nr)*(1-flat));a.setXYZ(t,o.x+d.x,o.y+d.y,o.z+d.z)}}g.computeVertexNormals();return put(g,m,0,0,0,p)};
-for(let i=0;i<17;i++){const a=PI*(.4+i/16*1.2),x=Math.sin(a),z=Math.cos(a),w=Math.sin(i*2.1)*.016,L=.4+(i%3)*.025;lock([P3(x*.1,.17,z*.1-.03),P3(x*.2,.09,z*.19-.03),P3(x*.222+w,-.07,z*.2-.03),P3(x*.25-w,-.2,z*.2-.04),P3(x*.235+w,-L+.08,z*.19-.04),P3(x*.27,-L,z*.2-.03)],.058,i%3==1?hair2:hairM)}
+for(let i=0;i<17;i++){const a=PI*(.4+i/16*1.2),x=Math.sin(a),z=Math.cos(a),L=.42+(i%3)*.025,pts=[P3(x*.1,.17,z*.1-.03),P3(x*.2,.09,z*.19-.03)];
+for(let j=1;j<=12;j++){const u=j/12,w=Math.sin(u*PI*4+(i%2)*.4)*.03*Math.min(1,u*2.5),r=.212+.05*u;pts.push(P3(x*r+Math.sign(x)*w,.09-u*(L+.09),z*.2-.035+Math.cos(u*PI*3.6+i)*.01))}lock(pts,.056,i%3==1?hair2:hairM)}
+// two wavy locks falling in front of the free shoulder
+for(const[x0,r,L,m]of[[.2,.05,.45,hairM],[.225,.036,.4,hair2]]){const pts=[];for(let j=0;j<=14;j++){const u=j/14;pts.push(P3(x0+.012*u+Math.sin(u*PI*4+x0*9)*.024*Math.min(1,u*2.5),.06-u*L,.03+Math.sin(Math.min(1,u*1.5)*PI/2)*.115))}lock(pts,r,m)}
 // fringe: each lock starts at the parting and follows the forehead round
 const brow=(az,y,r)=>{const k=Math.sqrt(Math.max(.05,1-(y/.2)**2));return P3(Math.sin(az)*r*k,y,Math.cos(az)*r*k*.96)};
 for(const[a,y,r,m]of[[1.45,-.1,.04,0],[1.22,-.03,.046,1],[.98,.018,.05,0],[.7,.04,.05,1],[.42,.05,.048,0],[.12,.066,.042,1],[-.2,.088,.03,0],[-.6,.06,.036,1],[-.88,.028,.042,0],[-1.16,-.02,.042,1],[-1.45,-.1,.038,0]]){const o=-.32,f=(u,yy)=>brow(o+(a-o)*u,yy,.216);lock([P3(-.05,.205,.05),f(.45,.168),f(.82,.135),f(1,(y+.13)/2),f(.97,y)],r,m?hair2:hairM)}
